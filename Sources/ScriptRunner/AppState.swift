@@ -24,7 +24,6 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
 
     private var stopped: Set<UUID> = []
     private var lastModified: Date?
-    private var timer: Timer?
 
     override init() {
         super.init()
@@ -32,12 +31,24 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
         center.delegate = self
         center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
         reload()
-        // Polling survives editors that save by replacing the file, unlike a file descriptor watch.
-        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.reloadIfChanged() }
+        // Check the file's date each time the menu opens, rather than watching it: a file
+        // descriptor watch misses editors that save by replacing the file. This app has no
+        // other menus, so any menu starting to track is ours.
+        NotificationCenter.default.addObserver(
+            forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reloadIfChanged() }
         }
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
+        // Child processes outlive their parent on macOS, so stop running scripts on quit.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopAll() }
+        }
+    }
+
+    private func stopAll() {
+        for job in jobs { job.process.terminate() }
     }
 
     private var configURL: URL? { scriptsDir?.appendingPathComponent(Config.fileName) }

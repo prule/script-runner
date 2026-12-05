@@ -71,4 +71,28 @@ final class ConfigTests: XCTestCase {
         let output = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)
         XCTAssertEqual(output, "it's|$HOME|a b|")
     }
+
+    /// Keeps the folders shipped in the repo loadable: every script they name exists and is executable.
+    func testShippedFoldersAreValid() throws {
+        let repo = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        for folder in ["example", "recipes"] {
+            let dir = repo.appendingPathComponent(folder)
+            let text = try String(contentsOf: dir.appendingPathComponent(Config.fileName), encoding: .utf8)
+            for script in scripts(in: try Config.parse(text)) where !script.hasPrefix("/") {
+                let path = dir.appendingPathComponent(script).path
+                XCTAssertTrue(FileManager.default.isExecutableFile(atPath: path), "\(folder)/\(script) is not executable")
+            }
+        }
+    }
+
+    private func scripts(in nodes: [MenuNode]) -> [String] {
+        nodes.flatMap { node -> [String] in
+            switch node {
+            case let .script(_, script, _): return [script]
+            case let .submenu(_, items): return scripts(in: items)
+            case .separator: return []
+            }
+        }
+    }
 }

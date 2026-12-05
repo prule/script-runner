@@ -1,0 +1,33 @@
+# Copy this folder somewhere of your own, keep what you want, and point
+# ScriptRunner at it. Edit paths and ports to suit you.
+items:
+  - name: Docker
+    items:
+      - name: Remove unused containers, networks, build cache
+        script: docker-cleanup.sh
+      - name: …and all unused images too
+        script: docker-cleanup.sh
+        args: [--all]
+  - name: Dev
+    items:
+      - name: Pull all repos in ~/projects
+        script: git-pull-all.sh
+        args: [~/projects]
+      - name: Free port 3000
+        script: kill-port.sh
+        args: [3000]
+      - name: Free port 8080
+        script: kill-port.sh
+        args: [8080]
+      - name: Clear Xcode DerivedData
+        script: xcode-clean.sh
+  - name: Mac
+    items:
+      - name: Upgrade Homebrew packages
+        script: brew-upgrade.sh
+      - name: Keep awake (until stopped)
+        script: keep-awake.sh
+      - name: Copy local IP address
+        script: local-ip.sh
+      - name: Free disk space
+        script: disk-free.sh
