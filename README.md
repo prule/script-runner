@@ -2,6 +2,8 @@
 
 A macOS menu bar app that runs your scripts from a menu defined in YAML.
 
+![The ScriptRunner menu, with a Mac submenu open on "Copy local IP address"](docs/menu.webp)
+
 ## Build
 
 Needs macOS 13+ and Xcode with Swift 5.9+. The Command Line Tools alone are not enough: the tests need XCTest, which comes only with Xcode. If `xcode-select -p` prints `/Library/Developer/CommandLineTools`, switch to Xcode first:
@@ -25,6 +27,8 @@ On first launch, macOS asks whether ScriptRunner may send notifications. Allow i
 1. Click the terminal icon in the menu bar and choose **Choose Scripts Folder…**.
 2. Put a `scripts.yaml` in that folder. The menu picks up your changes each time you open it.
 3. Click an item to run it. A notification shows ✅ or ❌ (with the exit code) and the last line of output.
+
+   ![A notification reading "✅ Copy local IP address — Copied 192.168.1.167"](docs/notification.webp)
 
 `example/` has a working folder you can point the app at.
 
