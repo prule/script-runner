@@ -1,0 +1,15 @@
+items:
+  - name: Say hello
+    script: hello.sh
+    args: [world]
+  - name: Greetings
+    items:
+      - name: Hello, Paris
+        script: hello.sh
+        args: ["Paris, France"]
+      - name: Fail on purpose
+        script: hello.sh
+        args: [--fail]
+  - separator
+  - name: Show date
+    script: /bin/date
