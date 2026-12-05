@@ -146,6 +146,10 @@ rm -rf /Applications/ScriptRunner.app ~/Library/Logs/ScriptRunner
 defaults delete local.scriptrunner
 ```
 
+## Support
+
+If ScriptRunner saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/prule).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
