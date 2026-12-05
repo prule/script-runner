@@ -145,3 +145,7 @@ rm -rf /Applications/ScriptRunner.app ~/Library/Logs/ScriptRunner
 ```bash
 defaults delete local.scriptrunner
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
