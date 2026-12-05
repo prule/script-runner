@@ -148,7 +148,7 @@ defaults delete local.scriptrunner
 
 ## Support
 
-If ScriptRunner saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/prule).
+If ScriptRunner saves you time, you can support it through [GitHub Sponsors](https://github.com/sponsors/prule) or [Ko-fi](https://ko-fi.com/prule).
 
 ## License
 
