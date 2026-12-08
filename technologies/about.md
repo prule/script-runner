@@ -8,6 +8,7 @@ Every app says what it is and which build is running: an About item with the ver
 - Link to the GitHub repo when the repo is public, and to the app's website when it has one.
 - Take every value from the build, never a constant in code. The version comes from the release (`../documentation/commits.md`). The commit comes from `git describe --always --dirty` at build time: `CFBundleVersion` in a macOS bundle, a Vite `define`, Spring Boot's `git.properties`.
 - Never bump a build number by hand. Where the platform has one, the build script sets it to the commit.
+- Put "Send Feedback…" beside it (`feedback.md`).
 - On macOS, use the standard About panel (`orderFrontStandardAboutPanel`) and put the links in its credits. Do not build a custom window.
 
 ## Deviate when
