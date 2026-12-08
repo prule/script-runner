@@ -1,58 +1,64 @@
 import Foundation
-import XCTest
+import Testing
+
 @testable import ScriptRunnerCore
 
-final class ConfigTests: XCTestCase {
-    func testParsesNestedMenu() throws {
+struct ConfigTests {
+    @Test func parsesNestedMenu() throws {
         let yaml = """
-        items:
-          - name: Deploy
             items:
-              - name: Staging
-                script: deploy.sh
-                args: [--env, staging, 8080, true]
-          - separator
-          - name: Clean
-            script: clean.sh
-        """
-        XCTAssertEqual(try Config.parse(yaml), [
-            .submenu(name: "Deploy", items: [
-                .script(name: "Staging", script: "deploy.sh", args: ["--env", "staging", "8080", "true"])
-            ]),
-            .separator,
-            .script(name: "Clean", script: "clean.sh", args: []),
-        ])
+              - name: Deploy
+                items:
+                  - name: Staging
+                    script: deploy.sh
+                    args: [--env, staging, 8080, true]
+              - separator
+              - name: Clean
+                script: clean.sh
+            """
+        #expect(
+            try Config.parse(yaml) == [
+                .submenu(
+                    name: "Deploy",
+                    items: [
+                        .script(name: "Staging", script: "deploy.sh", args: ["--env", "staging", "8080", "true"])
+                    ]),
+                .separator,
+                .script(name: "Clean", script: "clean.sh", args: []),
+            ])
     }
 
-    func testReportsWhereTheErrorIs() {
+    @Test func reportsWhereTheErrorIs() {
         let yaml = """
-        items:
-          - name: Deploy
             items:
-              - name: Broken
-        """
-        XCTAssertThrowsError(try Config.parse(yaml)) { error in
-            XCTAssertEqual("\(error)", "items[0].items[0] ('Broken') needs a 'script' or 'items'")
+              - name: Deploy
+                items:
+                  - name: Broken
+            """
+        #expect(throws: ConfigError("items[0].items[0] ('Broken') needs a 'script' or 'items'")) {
+            try Config.parse(yaml)
         }
     }
 
-    func testRejectsMissingItemsAndBadYaml() {
-        XCTAssertThrowsError(try Config.parse("foo: bar"))
-        XCTAssertThrowsError(try Config.parse("items: [unclosed"))
-        XCTAssertThrowsError(try Config.parse("items:\n  - name: X\n    script: x.sh\n    args: notalist"))
+    @Test(arguments: [
+        "foo: bar",
+        "items: [unclosed",
+        "items:\n  - name: X\n    script: x.sh\n    args: notalist",
+    ])
+    func rejectsMissingItemsAndBadYaml(yaml: String) {
+        #expect(throws: ConfigError.self) { try Config.parse(yaml) }
     }
 
-    func testShellArgumentsPassArgsUnquoted() {
+    @Test func shellArgumentsPassArgsUnquoted() {
         let dir = URL(fileURLWithPath: "/scripts")
-        XCTAssertEqual(
-            Config.shellArguments(script: "a b.sh", args: ["it's", "$HOME"], scriptsDir: dir),
-            ["-l", "-c", "exec \"$0\" \"$@\"", "/scripts/a b.sh", "it's", "$HOME"])
-        XCTAssertEqual(
-            Config.shellArguments(script: "/usr/bin/true", args: [], scriptsDir: dir)[3], "/usr/bin/true")
+        #expect(
+            Config.shellArguments(script: "a b.sh", args: ["it's", "$HOME"], scriptsDir: dir)
+                == ["-l", "-c", "exec \"$0\" \"$@\"", "/scripts/a b.sh", "it's", "$HOME"])
+        #expect(Config.shellArguments(script: "/usr/bin/true", args: [], scriptsDir: dir)[3] == "/usr/bin/true")
     }
 
-    func testShellArgumentsActuallyRun() throws {
-        // Uses sh, which treats -l -c the same way, so this runs on Linux CI without zsh.
+    @Test func shellArgumentsActuallyRun() throws {
+        // Uses sh, which treats -l -c the same way, so this runs on Linux without zsh.
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -62,35 +68,34 @@ final class ConfigTests: XCTestCase {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
-        process.arguments = Array(Config.shellArguments(
-            script: "echo args.sh", args: ["it's", "$HOME", "a b"], scriptsDir: dir).dropFirst())
+        process.arguments = Array(
+            Config.shellArguments(script: "echo args.sh", args: ["it's", "$HOME", "a b"], scriptsDir: dir).dropFirst())
         let pipe = Pipe()
         process.standardOutput = pipe
         try process.run()
         process.waitUntilExit()
         let output = String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)
-        XCTAssertEqual(output, "it's|$HOME|a b|")
+        #expect(output == "it's|$HOME|a b|")
     }
 
     /// Keeps the folders shipped in the repo loadable: every script they name exists and is executable.
-    func testShippedFoldersAreValid() throws {
+    @Test(arguments: ["example", "recipes"])
+    func shippedFolderIsValid(folder: String) throws {
         let repo = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        for folder in ["example", "recipes"] {
-            let dir = repo.appendingPathComponent(folder)
-            let text = try String(contentsOf: dir.appendingPathComponent(Config.fileName), encoding: .utf8)
-            for script in scripts(in: try Config.parse(text)) where !script.hasPrefix("/") {
-                let path = dir.appendingPathComponent(script).path
-                XCTAssertTrue(FileManager.default.isExecutableFile(atPath: path), "\(folder)/\(script) is not executable")
-            }
+        let dir = repo.appendingPathComponent(folder)
+        let text = try String(contentsOf: dir.appendingPathComponent(Config.fileName), encoding: .utf8)
+        for script in scripts(in: try Config.parse(text)) where !script.hasPrefix("/") {
+            let path = dir.appendingPathComponent(script).path
+            #expect(FileManager.default.isExecutableFile(atPath: path), "\(folder)/\(script) is not executable")
         }
     }
 
     private func scripts(in nodes: [MenuNode]) -> [String] {
         nodes.flatMap { node -> [String] in
             switch node {
-            case let .script(_, script, _): return [script]
-            case let .submenu(_, items): return scripts(in: items)
+            case .script(_, let script, _): return [script]
+            case .submenu(_, let items): return scripts(in: items)
             case .separator: return []
             }
         }
