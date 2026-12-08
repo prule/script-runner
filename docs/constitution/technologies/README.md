@@ -51,6 +51,7 @@ Where does it run?
 | Desktop, cross-platform | Electron: electron-vite + electron-builder, sandboxed renderer, typed IPC | [electron.md](electron.md) |
 | Desktop, macOS only | SwiftUI + AppKit via SwiftPM, Swift 6, no Xcode project | [macos-native.md](macos-native.md) |
 | About item | Version, build number, commit, repo and website links, all from the build | [about.md](about.md) |
+| Feedback | "Send Feedback…" beside About: a native form posting to one Google Form shared by every app | [feedback.md](feedback.md) |
 
 ## Testing
 
