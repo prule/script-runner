@@ -44,7 +44,15 @@ struct MenuContent: View {
         Button("About ScriptRunner") {
             // LSUIElement app: activate first or the panel opens behind other windows.
             NSApp.activate(ignoringOtherApps: true)
-            NSApp.orderFrontStandardAboutPanel(nil)
+            let centered = NSMutableParagraphStyle()
+            centered.alignment = .center
+            let credits = NSAttributedString(
+                string: "github.com/prule/script-runner",
+                attributes: [
+                    .link: URL(string: "https://github.com/prule/script-runner")!,
+                    .paragraphStyle: centered,
+                ])
+            NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
         }
         Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
