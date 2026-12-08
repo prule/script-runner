@@ -41,6 +41,11 @@ struct MenuContent: View {
             get: { SMAppService.mainApp.status == .enabled },
             set: { state.setLaunchAtLogin($0) }))
         Divider()
+        Button("About ScriptRunner") {
+            // LSUIElement app: activate first or the panel opens behind other windows.
+            NSApp.activate(ignoringOtherApps: true)
+            NSApp.orderFrontStandardAboutPanel(nil)
+        }
         Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }
