@@ -1,7 +1,7 @@
 import Foundation
-import Yams
+import Yams  // Why a dependency: docs/adr/0001-yams-for-the-yaml-menu-config.md
 
-public enum MenuNode: Equatable {
+public enum MenuNode: Equatable, Sendable {
     case script(name: String, script: String, args: [String])
     case submenu(name: String, items: [MenuNode])
     case separator

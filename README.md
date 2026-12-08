@@ -6,19 +6,13 @@ A macOS menu bar app that runs your scripts from a menu defined in YAML.
 
 ## Build
 
-Needs macOS 13+ and Xcode with Swift 5.9+. The Command Line Tools alone are not enough: the tests need XCTest, which comes only with Xcode. If `xcode-select -p` prints `/Library/Developer/CommandLineTools`, switch to Xcode first:
-
-```bash
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-```
-
-Then build:
+Needs macOS 13+ and Swift 6: Xcode 16 or later, or just its Command Line Tools.
 
 ```bash
 ./build.sh
 ```
 
-This runs the tests and writes `build/ScriptRunner.app`. Move it to `/Applications` and open it. If macOS says the app can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway**.
+This formats and lints the Swift code, runs the tests and writes `build/ScriptRunner.app`. Move it to `/Applications` and open it. If macOS says the app can't be opened, go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
 On first launch, macOS asks whether ScriptRunner may send notifications. Allow it: notifications are how you see each script's result. If you said no, turn it on in **System Settings → Notifications → ScriptRunner**.
 
@@ -134,7 +128,8 @@ If a script is ever left running after ScriptRunner has gone, find and stop it f
 
 ## Development
 
-- `swift test` runs the tests without building the app.
+- `git config core.hooksPath .githooks` once per clone: the pre-commit hook formats staged Swift files with swift-format, and the pre-push hook runs `./build.sh`.
+- `swift test` runs the tests (Swift Testing) without building the app.
 - `Sources/ScriptRunnerCore` parses `scripts.yaml` and builds the shell command. It has no macOS-only code and is the part the tests cover.
 - `Sources/ScriptRunner` is the menu bar app (SwiftUI `MenuBarExtra`).
 

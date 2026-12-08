@@ -67,9 +67,9 @@ struct NodeList: View {
             switch node {
             case .separator:
                 Divider()
-            case let .script(name, script, args):
+            case .script(let name, let script, let args):
                 Button(name) { state.run(name: name, script: script, args: args) }
-            case let .submenu(name, items):
+            case .submenu(let name, let items):
                 // AnyView breaks the recursive opaque type.
                 Menu(name) { AnyView(NodeList(nodes: items, state: state)) }
             }
