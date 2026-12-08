@@ -1,6 +1,6 @@
 # ScriptRunner
 
-A macOS menu bar app that runs scripts from a chosen folder. `./build.sh` tests, builds and packages `build/ScriptRunner.app`.
+A macOS menu bar app that runs scripts from a chosen folder. `./run build` packages `build/ScriptRunner.app`; `./run` alone lists every task.
 
 ## Conventions
 
@@ -18,12 +18,12 @@ Read the five index files at the start of any task that changes code or design. 
 
 ## Versioning
 
-release-please sets the version (`documentation/commits.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `build.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`technologies/about.md`).
+release-please sets the version (`documentation/commits.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `scripts/build-app.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`technologies/about.md`).
 
 ## Quality gates
 
-- Done means `./build.sh` passes: it formats with swift-format (`.swift-format`), fails on remaining lint, runs `swift test` (Swift Testing) and builds the bundle.
-- `git config core.hooksPath .githooks` once per clone: pre-commit formats staged Swift files, pre-push runs `./build.sh`. There is no CI build, because every check needs macOS; the only workflow is release-please.
+- Done means `./run verify` passes: swift-format lint (`.swift-format`), `swift test` (Swift Testing), then the bundle build. `./run test` formats first, for use while working.
+- `./run setup` once per clone: pre-commit formats staged Swift files, pre-push runs `./run verify`. There is no CI build, because every check needs macOS; the only workflow is release-please.
 - Swift 6 language mode. Fix a data-race diagnostic at its cause, never with `@unchecked Sendable`.
 
 ## Deviations from the constitution

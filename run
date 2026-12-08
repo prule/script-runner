@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Project tasks: ./run <task>. Everything runs locally: there is no CI build, because
+# every check needs macOS.
+#
+#   setup    register the git hooks for this clone
+#   dev      build a debug build/ScriptRunner.app and launch it
+#   build    build a release build/ScriptRunner.app
+#   test     format, lint, then swift test
+#   verify   the done-check: lint, test, build the .app; the pre-push hook runs it
+#   lint     swift format lint --strict
+#   format   swift format in place
+set -euo pipefail
+cd "$(dirname "$0")"
+
+swift_paths=(Package.swift Sources Tests)
+
+task="${1:-help}"
+[ $# -gt 0 ] && shift
+
+case "$task" in
+  setup)
+    git config core.hooksPath .githooks
+    echo "git hooks enabled (.githooks)"
+    ;;
+  dev) scripts/build-app.sh --debug --run ;;
+  build) scripts/build-app.sh --release ;;
+  test)
+    "$0" format
+    "$0" lint
+    swift test "$@"
+    ;;
+  verify)
+    "$0" lint
+    swift test
+    scripts/build-app.sh --debug
+    ;;
+  lint) swift format lint --strict --recursive --parallel "${swift_paths[@]}" ;;
+  format) swift format --in-place --recursive --parallel "${swift_paths[@]}" ;;
+  help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *)
+    echo "unknown task: $task" >&2
+    "$0" help >&2
+    exit 2
+    ;;
+esac

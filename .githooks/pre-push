@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nothing reaches the remote without passing lint, build and tests: there is no CI build,
 # because every check needs macOS.
-# Enable with: git config core.hooksPath .githooks
+# Enable with: ./run setup
 set -euo pipefail
-exec "$(git rev-parse --show-toplevel)/build.sh"
+exec "$(git rev-parse --show-toplevel)/run" verify
