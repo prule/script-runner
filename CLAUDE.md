@@ -20,11 +20,12 @@ Read the five index files at the start of any task that changes code or design. 
 
 release-please sets the version (`documentation/commits.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `build.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`technologies/about.md`).
 
+## Quality gates
+
+- Done means `./build.sh` passes: it formats with swift-format (`.swift-format`), fails on remaining lint, runs `swift test` (Swift Testing) and builds the bundle.
+- `git config core.hooksPath .githooks` once per clone: pre-commit formats staged Swift files, pre-push runs `./build.sh`. There is no CI build, because every check needs macOS; the only workflow is release-please.
+- Swift 6 language mode. Fix a data-race diagnostic at its cause, never with `@unchecked Sendable`.
+
 ## Deviations from the constitution
 
-These predate the constitution. Each is a gap against `technologies/macos-native.md`, not a decision, so close it when the code is next in that area:
-
-- `swift-tools-version:5.9`, so no Swift 6 language mode.
-- One third-party dependency, Yams, for parsing the YAML menu config, with no proposal on record.
-- Tests use XCTest, not Swift Testing.
-- No swift-format config and no git hooks: nothing formats on commit, and nothing builds and tests before a push except running `./build.sh` by hand.
+None. The one third-party dependency, Yams, is the case made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
