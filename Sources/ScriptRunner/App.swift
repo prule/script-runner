@@ -54,6 +54,7 @@ struct MenuContent: View {
                 ])
             NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
         }
+        Button("Send Feedback…") { FeedbackWindow.show() }
         Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }

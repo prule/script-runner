@@ -31,6 +31,8 @@ The menu also has:
 - **Reload**: reads `scripts.yaml` again even if it looks unchanged.
 - **Open Logs**: opens the folder of script output logs.
 - **Launch at Login**: starts ScriptRunner when you log in.
+- **About ScriptRunner**: shows the version, the build's git commit and a link to this repo.
+- **Send Feedback…**: a short form for saying what works, what doesn't and what you would like. Your message, email (optional) and the app version go to a Google Form.
 - **Quit** (⌘Q).
 
 If `scripts.yaml` is missing or has an error, the menu shows a ⚠️ line that says what is wrong and where, for example `items[2] needs a 'name'`.
