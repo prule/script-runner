@@ -109,8 +109,11 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
         }
 
         let job = Job(name: name, process: process)
+        // Runs off the main actor, so it passes on only Sendable values, never the Job or Process.
+        let id = job.id
         process.terminationHandler = { [weak self] proc in
-            Task { @MainActor in self?.finished(job, status: proc.terminationStatus, logURL: logURL) }
+            let status = proc.terminationStatus
+            Task { @MainActor in self?.finished(id: id, name: name, status: status, logURL: logURL) }
         }
         do {
             try process.run()
@@ -125,15 +128,15 @@ final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelega
         job.process.terminate()
     }
 
-    private func finished(_ job: Job, status: Int32, logURL: URL) {
-        jobs.removeAll { $0.id == job.id }
+    private func finished(id: UUID, name: String, status: Int32, logURL: URL) {
+        jobs.removeAll { $0.id == id }
         let lastLine = Self.lastLine(of: logURL) ?? ""
-        if stopped.remove(job.id) != nil {
-            notify(title: "⏹ \(job.name)", body: "Stopped")
+        if stopped.remove(id) != nil {
+            notify(title: "⏹ \(name)", body: "Stopped")
         } else if status == 0 {
-            notify(title: "✅ \(job.name)", body: lastLine)
+            notify(title: "✅ \(name)", body: lastLine)
         } else {
-            notify(title: "❌ \(job.name) (exit \(status))", body: lastLine)
+            notify(title: "❌ \(name) (exit \(status))", body: lastLine)
         }
     }
 

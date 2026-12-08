@@ -1,7 +1,7 @@
 import Foundation
 import Yams
 
-public enum MenuNode: Equatable {
+public enum MenuNode: Equatable, Sendable {
     case script(name: String, script: String, args: [String])
     case submenu(name: String, items: [MenuNode])
     case separator
