@@ -53,11 +53,8 @@ struct MenuContent: View {
                     .paragraphStyle: centered,
                 ])
             var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
-            // build.sh stamps GitCommit; the panel shows it in brackets after the version.
-            let info = Bundle.main.infoDictionary ?? [:]
-            if let commit = info["GitCommit"] as? String {
-                options[.version] = "\(info["CFBundleVersion"] as? String ?? "?"), \(commit)"
-            }
+            // In brackets after the version: build.sh's GitCommit, never the build number ("" hides the brackets).
+            options[.version] = Bundle.main.infoDictionary?["GitCommit"] as? String ?? ""
             NSApp.orderFrontStandardAboutPanel(options: options)
         }
         Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
