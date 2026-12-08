@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Formats only the staged Swift files, then re-stages exactly those files.
+# Enable with: git config core.hooksPath .githooks
+set -euo pipefail
+
+if git diff --cached --quiet --diff-filter=ACMR -- '*.swift'; then
+  exit 0
+fi
+
+git diff --cached --name-only -z --diff-filter=ACMR -- '*.swift' \
+  | xargs -0 swift format --in-place --
+
+git diff --cached --name-only -z --diff-filter=ACMR -- '*.swift' \
+  | xargs -0 git add --

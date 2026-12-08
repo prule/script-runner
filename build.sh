@@ -3,6 +3,13 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Format first, then fail on what is left. In CI (CI is set) only check.
+swift_paths=(Package.swift Sources Tests)
+if [ -z "${CI:-}" ]; then
+  swift format --in-place --recursive --parallel "${swift_paths[@]}"
+fi
+swift format lint --strict --recursive --parallel "${swift_paths[@]}"
+
 swift test
 swift build -c release
 
