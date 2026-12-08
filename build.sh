@@ -11,5 +11,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/ScriptRunner" "$app/Contents/MacOS/"
 cp Info.plist "$app/Contents/"
+# The About panel shows this next to the version.
+/usr/libexec/PlistBuddy -c "Add :GitCommit string $(git describe --always --dirty 2>/dev/null || echo unknown)" "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
 echo "Built $app — drag it to /Applications and open it."

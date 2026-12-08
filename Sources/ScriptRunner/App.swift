@@ -52,7 +52,13 @@ struct MenuContent: View {
                     .link: URL(string: "https://github.com/prule/script-runner")!,
                     .paragraphStyle: centered,
                 ])
-            NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+            var options: [NSApplication.AboutPanelOptionKey: Any] = [.credits: credits]
+            // build.sh stamps GitCommit; the panel shows it in brackets after the version.
+            let info = Bundle.main.infoDictionary ?? [:]
+            if let commit = info["GitCommit"] as? String {
+                options[.version] = "\(info["CFBundleVersion"] as? String ?? "?"), \(commit)"
+            }
+            NSApp.orderFrontStandardAboutPanel(options: options)
         }
         Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
