@@ -4,21 +4,20 @@ A macOS menu bar app that runs scripts from a chosen folder. `./run build` packa
 
 ## Conventions
 
-Follow the engineering constitution in `docs/constitution/`:
+Follow the engineering rules, loaded here from `docs/rules/`. Say so before deviating.
 
-- `principles/README.md`: universal, always apply
-- `patterns/README.md`: conditional, so check "when not to use this"
-- `technologies/README.md`: the default stack; this app is `technologies/macos-native.md`
-- `documentation/README.md`: what to document, and where
-- `workflow/README.md`: how every task is carried out
+@docs/rules/rules/core.md
+@docs/rules/rules/security.md
+@docs/rules/rules/testing.md
+@docs/rules/rules/docs.md
+@docs/rules/rules/swift.md
+@docs/rules/rules/app.md
 
-Read the five index files at the start of any task that changes code or design. Open individual files when a decision depends on them. Say so before deviating.
-
-`docs/constitution/` is vendored from github.com/prule/principles. **Never edit it here.** Change it upstream, then pull with `git subtree pull --prefix docs/constitution constitution main --squash` (add the remote first in a fresh clone: `git remote add constitution git@github.com:prule/principles.git`). Merge that PR with a merge commit, because a squash removes the `git-subtree-split` line the next pull needs.
+`docs/rules/` is vendored from github.com/prule/engineering-rules. **Never edit it here.** Change it upstream, then pull with `git subtree pull --prefix docs/rules https://github.com/prule/engineering-rules.git main --squash`. A PR that pulls it gets a merge commit, not a squash, so the `git-subtree-split` line survives for the next pull.
 
 ## Versioning
 
-release-please sets the version (`documentation/commits.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `scripts/build-app.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`technologies/about.md`).
+release-please sets the version (`core.md`): on every push to `main` its workflow opens or updates a release PR, and merging that PR bumps `CFBundleShortVersionString` in `Info.plist` from the Conventional Commits since the last release, writes `CHANGELOG.md` and tags the release. Never bump the version by hand. `scripts/build-app.sh` sets `CFBundleVersion` to the git commit, and the About panel shows it in brackets after the version (`app.md`).
 
 ## Quality gates
 
@@ -26,6 +25,14 @@ release-please sets the version (`documentation/commits.md`): on every push to `
 - `./run setup` once per clone: pre-commit formats staged Swift files, pre-push runs `./run verify`. There is no CI build, because every check needs macOS; the only workflow is release-please.
 - Swift 6 language mode. Fix a data-race diagnostic at its cause, never with `@unchecked Sendable`.
 
-## Deviations from the constitution
+## Deviations from the rules
 
 None. The one third-party dependency, Yams, is the case made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
+
+## Not yet aligned with the rules
+
+These predate the switch to the engineering rules. They are gaps to close, not choices; do not copy them.
+
+- No Markdown formatter.
+- No `.editorconfig`.
+- Renovate extends `config:recommended`, not `github>prule/renovate-config`.

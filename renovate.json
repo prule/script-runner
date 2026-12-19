@@ -1,5 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
-  "rangeStrategy": "pin"
+  "extends": [
+    "config:recommended"
+  ],
+  "rangeStrategy": "pin",
+  "packageRules": [
+    {
+      "description": "Vendored: change engineering-rules instead",
+      "matchFileNames": [
+        "docs/rules/**"
+      ],
+      "enabled": false
+    }
+  ]
 }

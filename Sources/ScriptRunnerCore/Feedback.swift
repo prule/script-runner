@@ -1,6 +1,6 @@
 import Foundation
 
-/// One submission to the shared feedback Google Form (constitution `technologies/feedback.md`).
+/// One submission to the shared feedback Google Form (`docs/rules/rules/app.md`).
 public struct Feedback: Equatable, Sendable {
     public static let formURL = URL(
         string: "https://docs.google.com/forms/d/e/1FAIpQLSeps5i99iOC_4nUHMjV1UN_5wZwYiBmNUn2GZkFKftdfCaUJw/formResponse")!
