@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Nothing reaches the remote without passing lint, build and tests: there is no CI build,
-# because every check needs macOS.
+# The same check CI runs on pull requests, before the push.
 # Enable with: ./run setup
 set -euo pipefail
 exec "$(git rev-parse --show-toplevel)/run" verify
