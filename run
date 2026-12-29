@@ -69,9 +69,14 @@ case "$task" in
     swift test "$@"
     ;;
   verify)
-    "$0" lint
-    "$0" coverage
-    scripts/build-app.sh --debug
+    if docs/rules/scripts/light-checks.sh; then
+      echo "verify: only docs or workflows changed: light checks only"
+      markdown --check
+    else
+      "$0" lint
+      "$0" coverage
+      scripts/build-app.sh --debug
+    fi
     ;;
   lint)
     swift format lint --strict --recursive --parallel "${swift_paths[@]}"

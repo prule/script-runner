@@ -1,9 +1,10 @@
 name: CI
 
-# Pull requests only: the pre-push hook runs the same check locally.
+# Pull requests only, unless just Markdown changed: the pre-push hook runs the same check locally.
 # Needs a public repo, where GitHub's standard macOS runners are free.
 on:
   pull_request:
+    paths-ignore: ['**.md']
 
 permissions:
   contents: read
