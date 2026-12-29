@@ -20,6 +20,6 @@ We will keep Yams as the only third-party dependency, pinned to an exact version
 ## Consequences
 
 - Easier: users keep writing ordinary YAML, and parse errors from libyaml are precise.
-- Harder: one external package to keep current, and a supply-chain dependency that Renovate bumps: minor and patch updates merge themselves once CI passes, majors wait for review.
+- Harder: one external package to keep current, and a supply-chain dependency that must be reviewed when Renovate bumps it. Renovate pull requests have no CI, so check one out and run `./build.sh` before merging.
 - Accepted: Yams brings a vendored C library (libyaml) into the build.
 - Revisit if Foundation gains a YAML decoder, or if the config format changes for another reason.
