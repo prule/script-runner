@@ -15,5 +15,6 @@ let package = Package(
         .target(name: "ScriptRunnerCore", dependencies: ["Yams"], swiftSettings: strict),
         .executableTarget(name: "ScriptRunner", dependencies: ["ScriptRunnerCore"], swiftSettings: strict),
         .testTarget(name: "ScriptRunnerCoreTests", dependencies: ["ScriptRunnerCore"], swiftSettings: strict),
+        .testTarget(name: "ScriptRunnerTests", dependencies: ["ScriptRunner", "ScriptRunnerCore"], swiftSettings: strict),
     ]
 )
