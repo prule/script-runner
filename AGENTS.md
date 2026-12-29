@@ -23,17 +23,19 @@ release-please sets the version (`core.md`): on every push to `main` its workflo
 
 ## Quality gates
 
-- Done means `./run verify` passes: swift-format lint (`.swift-format`), `swift test` (Swift Testing), then the bundle build. `./run test` formats first, for use while working.
-- `./run setup` once per clone: pre-commit formats staged Swift files, pre-push runs `./run verify`. There is no CI build, because every check needs macOS; the only workflow is release-please.
-- Swift 6 language mode. Fix a data-race diagnostic at its cause, never with `@unchecked Sendable`.
+- Done means `./run verify` passes: `./run lint` (swift-format, shellcheck, mdformat, and jscpd for duplicated code), `swift test` (Swift Testing) with the coverage gate, then the bundle build. Needs `uv` and `pnpm`; versions are pinned in `run`. `./run test` formats first, for use while working.
+- `./run setup` once per clone: pre-commit formats staged Swift files, pre-push runs `./run verify`. CI runs the same check on every pull request, on a macOS runner.
+- Coverage gate: at least 80% of the lines changed since `origin/main`. It sees `ScriptRunnerCore` only, because no test links the app target, so put logic in the core.
+- Swift 6 language mode, with warnings as errors. Fix a data-race diagnostic at its cause, never with `@unchecked Sendable`.
 
 ## Deviations from the rules
 
-None. The one third-party dependency, Yams, is the case made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
+- Pull requests run `./run verify` on a GitHub macOS runner, because this repo is public and standard runners are free there. The vendored `swift.md` forbids it until the next `docs/rules/` pull; remove this note then.
+
+The one third-party dependency, Yams, is not a deviation: the case is made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
 
 ## Not yet aligned with the rules
 
 These predate the switch to the engineering rules. They are gaps to close, not choices; do not copy them.
 
-- No Markdown formatter.
 - No `.editorconfig`.

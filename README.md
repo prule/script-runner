@@ -19,8 +19,10 @@ On first launch, macOS asks whether ScriptRunner may send notifications. Allow i
 ## Use
 
 1. Click the terminal icon in the menu bar and choose **Choose Scripts Folder…**.
-2. Put a `scripts.yaml` in that folder. The menu picks up your changes each time you open it.
-3. Click an item to run it. A notification shows ✅ or ❌ (with the exit code) and the last line of output.
+
+1. Put a `scripts.yaml` in that folder. The menu picks up your changes each time you open it.
+
+1. Click an item to run it. A notification shows ✅ or ❌ (with the exit code) and the last line of output.
 
    ![A notification reading "✅ Copy local IP address — Copied 192.168.1.167"](docs/notification.webp)
 
@@ -57,16 +59,16 @@ Every item needs a `name`, plus either `script` or `items`. `args` is optional. 
 
 `recipes/` is a ready-made folder of everyday scripts. Copy it somewhere of your own, delete what you don't need, change the ports and paths in its `scripts.yaml`, and point the app at it.
 
-| Script | What it does |
-| --- | --- |
-| `docker-cleanup.sh` | Removes stopped containers, unused networks and build cache. With `--all`, also removes every image that no container uses. Volumes are never touched. |
-| `git-pull-all.sh <folder>` | Fast-forwards every git repo directly inside the folder. A repo with local changes or a diverged branch is skipped and listed as failed. |
-| `kill-port.sh <port>` | Stops whatever is listening on a TCP port, such as a dev server left running. |
-| `xcode-clean.sh` | Deletes Xcode's DerivedData and simulators whose runtime is no longer installed. |
-| `brew-upgrade.sh` | Runs `brew update`, `brew upgrade` and `brew cleanup`. |
-| `keep-awake.sh` | Keeps the Mac and display awake until you choose **Stop** or ScriptRunner quits. |
-| `local-ip.sh` | Copies this Mac's local IP address to the clipboard. |
-| `disk-free.sh` | Shows free space on the startup disk. |
+| Script                     | What it does                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docker-cleanup.sh`        | Removes stopped containers, unused networks and build cache. With `--all`, also removes every image that no container uses. Volumes are never touched. |
+| `git-pull-all.sh <folder>` | Fast-forwards every git repo directly inside the folder. A repo with local changes or a diverged branch is skipped and listed as failed.               |
+| `kill-port.sh <port>`      | Stops whatever is listening on a TCP port, such as a dev server left running.                                                                          |
+| `xcode-clean.sh`           | Deletes Xcode's DerivedData and simulators whose runtime is no longer installed.                                                                       |
+| `brew-upgrade.sh`          | Runs `brew update`, `brew upgrade` and `brew cleanup`.                                                                                                 |
+| `keep-awake.sh`            | Keeps the Mac and display awake until you choose **Stop** or ScriptRunner quits.                                                                       |
+| `local-ip.sh`              | Copies this Mac's local IP address to the clipboard.                                                                                                   |
+| `disk-free.sh`             | Shows free space on the startup disk.                                                                                                                  |
 
 Each script prints a one-line summary last, so the notification tells you the result, for example `Total reclaimed space: 2.1GB`.
 
@@ -130,7 +132,7 @@ If a script is ever left running after ScriptRunner has gone, find and stop it f
 
 ## Development
 
-- `./run setup` once per clone: the pre-commit hook formats staged Swift files with swift-format, and the pre-push hook runs `./run verify`.
+- `./run setup` once per clone: the pre-commit hook formats staged Swift files with swift-format, and the pre-push hook runs `./run verify`, which also needs `uv` and `pnpm`.
 - `./run dev` builds a debug app and launches it; `./run test` formats, lints and runs the tests (Swift Testing) without building the app.
 - `Sources/ScriptRunnerCore` parses `scripts.yaml` and builds the shell command. It has no macOS-only code and is the part the tests cover.
 - `Sources/ScriptRunner` is the menu bar app (SwiftUI `MenuBarExtra`).
