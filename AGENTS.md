@@ -30,9 +30,7 @@ release-please sets the version (`core.md`): on every push to `main` its workflo
 
 ## Deviations from the rules
 
-- Pull requests run `./run verify` on a GitHub macOS runner, because this repo is public and standard runners are free there. The vendored `swift.md` forbids it until the next `docs/rules/` pull; remove this note then.
-
-The one third-party dependency, Yams, is not a deviation: the case is made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
+None. The one third-party dependency, Yams, is the case made in `docs/adr/0001-yams-for-the-yaml-menu-config.md`.
 
 ## Not yet aligned with the rules
 
