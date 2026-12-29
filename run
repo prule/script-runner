@@ -71,9 +71,10 @@ case "$task" in
       -instr-profile "$bin/codecov/default.profdata" \
       "$bin"/*.xctest/Contents/MacOS/* \
       -ignore-filename-regex '(\.build|Tests)/' > coverage/lcov.info
-    # The Sonar gate's rule: 80% of new and changed lines. ScriptRunnerCore only: the app target has no tests.
+    # The Sonar gate's rule: 80% of new and changed lines. SwiftUI views have no tests (swift.md).
     uvx --from "diff_cover==$DIFF_COVER" diff-cover coverage/lcov.info \
-      --compare-branch origin/main --fail-under 80
+      --compare-branch origin/main --fail-under 80 \
+      --exclude 'Sources/ScriptRunner/App.swift' 'Sources/ScriptRunner/FeedbackWindow.swift'
     ;;
   help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)

@@ -134,8 +134,8 @@ If a script is ever left running after ScriptRunner has gone, find and stop it f
 
 - `./run setup` once per clone: the pre-commit hook formats staged Swift files with swift-format, and the pre-push hook runs `./run verify`, which also needs `uv` and `pnpm`.
 - `./run dev` builds a debug app and launches it; `./run test` formats, lints and runs the tests (Swift Testing) without building the app.
-- `Sources/ScriptRunnerCore` parses `scripts.yaml` and builds the shell command. It has no macOS-only code and is the part the tests cover.
-- `Sources/ScriptRunner` is the menu bar app (SwiftUI `MenuBarExtra`).
+- `Sources/ScriptRunnerCore` parses `scripts.yaml` and builds the shell command. It has no macOS-only code.
+- `Sources/ScriptRunner` is the menu bar app (SwiftUI `MenuBarExtra`). `AppState` loads the menu and runs the scripts.
 
 ## Uninstall
 

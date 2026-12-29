@@ -5,7 +5,7 @@
 
     @main
     struct ScriptRunnerApp: App {
-        @StateObject private var state = AppState()
+        @StateObject private var state = AppState(notify: Notifier().post)
 
         var body: some Scene {
             MenuBarExtra {
@@ -36,7 +36,7 @@
             }
             Button("Reload") { state.reload() }
             Button("Choose Scripts Folder…") { state.chooseFolder() }
-            Button("Open Logs") { NSWorkspace.shared.open(AppState.logsDir) }
+            Button("Open Logs") { NSWorkspace.shared.open(state.logsDir) }
             Toggle(
                 "Launch at Login",
                 isOn: Binding(

@@ -2,7 +2,6 @@
     import AppKit
     import ScriptRunnerCore
     import ServiceManagement
-    import UserNotifications
 
     struct Job: Identifiable {
         let id = UUID()
@@ -11,36 +10,43 @@
     }
 
     @MainActor
-    final class AppState: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
-        static let logsDir = FileManager.default.homeDirectoryForCurrentUser
+    final class AppState: ObservableObject {
+        static let defaultLogsDir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Logs/ScriptRunner")
         private static let dirKey = "scriptsDir"
+
+        let logsDir: URL
+        private let defaults: UserDefaults
+        private let notify: @MainActor (_ title: String, _ body: String) -> Void
 
         @Published private(set) var nodes: [MenuNode] = []
         @Published private(set) var loadError: String?
         @Published private(set) var jobs: [Job] = []
-        @Published private(set) var scriptsDir: URL? =
-            UserDefaults.standard.string(forKey: dirKey).map { URL(fileURLWithPath: $0) }
+        @Published private(set) var scriptsDir: URL?
 
         private var stopped: Set<UUID> = []
         private var lastModified: Date?
 
-        override init() {
-            super.init()
-            let center = UNUserNotificationCenter.current()
-            center.delegate = self
-            center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        /// `events` delivers the menu-opened and app-quitting notifications.
+        init(
+            defaults: UserDefaults = .standard, logsDir: URL = defaultLogsDir, events: NotificationCenter = .default,
+            notify: @escaping @MainActor (_ title: String, _ body: String) -> Void
+        ) {
+            self.defaults = defaults
+            self.logsDir = logsDir
+            self.notify = notify
+            scriptsDir = defaults.string(forKey: Self.dirKey).map { URL(fileURLWithPath: $0) }
             reload()
             // Check the file's date each time the menu opens, rather than watching it: a file
             // descriptor watch misses editors that save by replacing the file. This app has no
             // other menus, so any menu starting to track is ours.
-            NotificationCenter.default.addObserver(
+            events.addObserver(
                 forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.reloadIfChanged() }
             }
             // Child processes outlive their parent on macOS, so stop running scripts on quit.
-            NotificationCenter.default.addObserver(
+            events.addObserver(
                 forName: NSApplication.willTerminateNotification, object: nil, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated { self?.stopAll() }
@@ -84,8 +90,12 @@
             panel.prompt = "Choose"
             NSApp.activate(ignoringOtherApps: true)
             guard panel.runModal() == .OK, let url = panel.url else { return }
-            UserDefaults.standard.set(url.path, forKey: Self.dirKey)
-            scriptsDir = url
+            use(folder: url)
+        }
+
+        func use(folder: URL) {
+            defaults.set(folder.path, forKey: Self.dirKey)
+            scriptsDir = folder
             reload()
         }
 
@@ -99,12 +109,12 @@
 
             let logURL: URL
             do {
-                logURL = try Self.createLog(for: name)
+                logURL = try createLog(for: name)
                 let log = try FileHandle(forWritingTo: logURL)
                 process.standardOutput = log
                 process.standardError = log
             } catch {
-                notify(title: "❌ \(name)", body: "Could not create log: \(error.localizedDescription)")
+                notify("❌ \(name)", "Could not create log: \(error.localizedDescription)")
                 return
             }
 
@@ -119,7 +129,7 @@
                 try process.run()
                 jobs.append(job)
             } catch {
-                notify(title: "❌ \(name)", body: error.localizedDescription)
+                notify("❌ \(name)", error.localizedDescription)
             }
         }
 
@@ -132,11 +142,11 @@
             jobs.removeAll { $0.id == id }
             let lastLine = Self.lastLine(of: logURL) ?? ""
             if stopped.remove(id) != nil {
-                notify(title: "⏹ \(name)", body: "Stopped")
+                notify("⏹ \(name)", "Stopped")
             } else if status == 0 {
-                notify(title: "✅ \(name)", body: lastLine)
+                notify("✅ \(name)", lastLine)
             } else {
-                notify(title: "❌ \(name) (exit \(status))", body: lastLine)
+                notify("❌ \(name) (exit \(status))", lastLine)
             }
         }
 
@@ -144,28 +154,12 @@
             do {
                 if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             } catch {
-                notify(title: "Launch at Login failed", body: error.localizedDescription)
+                notify("Launch at Login failed", error.localizedDescription)
             }
             objectWillChange.send()
         }
 
-        private func notify(title: String, body: String) {
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = body
-            UNUserNotificationCenter.current().add(
-                UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
-        }
-
-        // Menu bar apps count as frontmost, so ask for banners explicitly.
-        nonisolated func userNotificationCenter(
-            _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-        ) {
-            completionHandler([.banner, .sound])
-        }
-
-        private static func createLog(for name: String) throws -> URL {
+        private func createLog(for name: String) throws -> URL {
             try FileManager.default.createDirectory(at: logsDir, withIntermediateDirectories: true)
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
             let safeName = name.components(separatedBy: CharacterSet.alphanumerics.inverted).joined(separator: "_")
