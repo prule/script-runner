@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Project tasks: ./run <task>. Everything runs locally: there is no CI build, because
-# every check needs macOS.
+# Project tasks: ./run <task>. The checks need macOS; CI runs
+# verify on pull requests.
 #
 #   setup    register the git hooks for this clone
 #   dev      build a debug build/ScriptRunner.app and launch it
