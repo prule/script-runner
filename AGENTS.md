@@ -37,4 +37,3 @@ These predate the switch to the engineering rules. They are gaps to close, not c
 
 - No Markdown formatter.
 - No `.editorconfig`.
-- Renovate extends `config:recommended`, not `github>prule/renovate-config`.
