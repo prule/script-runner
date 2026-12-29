@@ -48,10 +48,13 @@
                 NSApp.activate(ignoringOtherApps: true)
                 let centered = NSMutableParagraphStyle()
                 centered.alignment = .center
+                // A constant, valid URL.
+                // swift-format-ignore: NeverForceUnwrap
+                let repoURL = URL(string: "https://github.com/prule/script-runner")!
                 let credits = NSAttributedString(
                     string: "github.com/prule/script-runner",
                     attributes: [
-                        .link: URL(string: "https://github.com/prule/script-runner")!,
+                        .link: repoURL,
                         .paragraphStyle: centered,
                     ])
                 NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
