@@ -31,7 +31,7 @@ cp Info.plist "$app/Contents/"
 # The commit is the build number, which the About panel shows in brackets after the version.
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(git describe --always --dirty 2>/dev/null || echo unknown)" "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
-echo "Built $app — drag it to /Applications and open it."
+echo "Built $app"
 
 if [ "$launch" = 1 ]; then
   open "$app"

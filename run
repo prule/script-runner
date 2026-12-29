@@ -5,6 +5,7 @@
 #   setup    register the git hooks for this clone
 #   dev      build a debug build/ScriptRunner.app and launch it
 #   build    build a release build/ScriptRunner.app
+#   install-macos  pull, build, then install ScriptRunner.app into ~/Applications
 #   test     format, lint, then swift test
 #   verify   the done-check: lint, test, build the .app; the pre-push hook runs it
 #   lint     swift format lint --strict
@@ -24,6 +25,26 @@ case "$task" in
     ;;
   dev) scripts/build-app.sh --debug --run ;;
   build) scripts/build-app.sh --release ;;
+  install-macos)
+    [ "$(uname)" = Darwin ] || { echo "install-macos: run this on the Mac" >&2; exit 1; }
+    app="ScriptRunner.app"
+    not_running() {
+      # By path, so it also finds a copy in /Applications but not a dev build.
+      if pgrep -fq "/Applications/$app/Contents/MacOS/"; then echo "install-macos: quit ${app%.app} first" >&2; exit 1; fi
+    }
+    not_running
+    git pull --ff-only
+    scripts/build-app.sh --release
+    # Copy next to the old app, then swap, so a failed copy leaves the old one in place.
+    mkdir -p "$HOME/Applications"
+    new="$HOME/Applications/.$app.new"
+    rm -rf "$new"
+    ditto "build/$app" "$new"
+    not_running
+    rm -rf "$HOME/Applications/${app:?}"
+    mv "$new" "$HOME/Applications/$app"
+    echo "installed $HOME/Applications/$app"
+    ;;
   test)
     "$0" format
     "$0" lint
@@ -36,7 +57,7 @@ case "$task" in
     ;;
   lint) swift format lint --strict --recursive --parallel "${swift_paths[@]}" ;;
   format) swift format --in-place --recursive --parallel "${swift_paths[@]}" ;;
-  help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)
     echo "unknown task: $task" >&2
     "$0" help >&2
