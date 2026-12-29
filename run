@@ -6,13 +6,31 @@
 #   dev      build a debug build/ScriptRunner.app and launch it
 #   build    build a release build/ScriptRunner.app
 #   test     format, lint, then swift test
-#   verify   the done-check: lint, test, build the .app; the pre-push hook runs it
-#   lint     swift format lint --strict
-#   format   swift format in place
+#   verify   the done-check: lint, test with the coverage gate, build the .app; the pre-push hook runs it
+#   lint     swift format --strict, shellcheck, mdformat --check, jscpd
+#   format   swift format and mdformat in place
+#   coverage tests, then fail if under 80% of the lines changed since origin/main are covered
 set -euo pipefail
 cd "$(dirname "$0")"
 
 swift_paths=(Package.swift Sources Tests)
+
+# renovate: datasource=pypi depName=mdformat
+MDFORMAT=1.0.0
+# renovate: datasource=pypi depName=mdformat-gfm
+MDFORMAT_GFM=1.0.0
+# renovate: datasource=pypi depName=shellcheck-py
+SHELLCHECK_PY=0.12.0.1
+# renovate: datasource=npm depName=jscpd
+JSCPD=5.5.0
+# renovate: datasource=pypi depName=diff_cover
+DIFF_COVER=12.1.0
+
+# Skips what other tools own: the vendored rules, release-please's changelog, OpenSpec's files and archive.
+markdown() {
+  git ls-files -z '*.md' ':!docs/rules' ':!CHANGELOG.md' ':!.claude' ':!openspec/changes/archive' |
+    xargs -0 uvx --with "mdformat-gfm==$MDFORMAT_GFM" "mdformat@$MDFORMAT" "$@"
+}
 
 task="${1:-help}"
 [ $# -gt 0 ] && shift
@@ -31,12 +49,33 @@ case "$task" in
     ;;
   verify)
     "$0" lint
-    swift test
+    "$0" coverage
     scripts/build-app.sh --debug
     ;;
-  lint) swift format lint --strict --recursive --parallel "${swift_paths[@]}" ;;
-  format) swift format --in-place --recursive --parallel "${swift_paths[@]}" ;;
-  help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  lint)
+    swift format lint --strict --recursive --parallel "${swift_paths[@]}"
+    git ls-files -z run '*.sh' '.githooks/*' ':!docs/rules' |
+      xargs -0 uvx --from "shellcheck-py==$SHELLCHECK_PY" shellcheck
+    markdown --check
+    pnpm dlx "jscpd@$JSCPD" --min-tokens 100 --threshold 0 --format swift Sources
+    ;;
+  format)
+    swift format --in-place --recursive --parallel "${swift_paths[@]}"
+    markdown
+    ;;
+  coverage)
+    swift test --enable-code-coverage
+    mkdir -p coverage
+    bin="$(swift build --show-bin-path)"
+    xcrun llvm-cov export -format=lcov \
+      -instr-profile "$bin/codecov/default.profdata" \
+      "$bin"/*.xctest/Contents/MacOS/* \
+      -ignore-filename-regex '(\.build|Tests)/' > coverage/lcov.info
+    # The Sonar gate's rule: 80% of new and changed lines. ScriptRunnerCore only: the app target has no tests.
+    uvx --from "diff_cover==$DIFF_COVER" diff-cover coverage/lcov.info \
+      --compare-branch origin/main --fail-under 80
+    ;;
+  help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)
     echo "unknown task: $task" >&2
     "$0" help >&2

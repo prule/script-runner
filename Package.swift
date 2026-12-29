@@ -1,6 +1,9 @@
 // swift-tools-version:6.0
 import PackageDescription
 
+// A warning fails the build, for this package's own targets only.
+let strict: [SwiftSetting] = [.unsafeFlags(["-warnings-as-errors"])]
+
 let package = Package(
     name: "ScriptRunner",
     platforms: [.macOS(.v13)],
@@ -9,8 +12,8 @@ let package = Package(
     ],
     targets: [
         // Platform-neutral config parsing, so it can be tested on Linux too.
-        .target(name: "ScriptRunnerCore", dependencies: ["Yams"]),
-        .executableTarget(name: "ScriptRunner", dependencies: ["ScriptRunnerCore"]),
-        .testTarget(name: "ScriptRunnerCoreTests", dependencies: ["ScriptRunnerCore"]),
+        .target(name: "ScriptRunnerCore", dependencies: ["Yams"], swiftSettings: strict),
+        .executableTarget(name: "ScriptRunner", dependencies: ["ScriptRunnerCore"], swiftSettings: strict),
+        .testTarget(name: "ScriptRunnerCoreTests", dependencies: ["ScriptRunnerCore"], swiftSettings: strict),
     ]
 )
