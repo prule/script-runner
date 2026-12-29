@@ -41,7 +41,7 @@
         }
 
         private func nextBanner() async -> Banner? {
-            await banners.stream.first { _ in true }
+            await banners.stream.first { @Sendable _ in true }
         }
 
         private func writeMenu(_ name: String, modified: Date = Date(timeIntervalSince1970: 1000)) throws {
