@@ -1,0 +1,9 @@
+{
+  "name": "ScriptRunner",
+  "description": "A macOS menu bar app that runs your scripts from a menu defined in YAML. Nested submenus, live reload on save, a notification with the result of each run, and a log file for every run.",
+  "github": "https://github.com/prule/script-runner",
+  "screenshot": "screenshots/script-runner.webp",
+  "screenshotAlt": "ScriptRunner screenshot",
+  "screenshotPosition": "left top",
+  "order": 2
+}
