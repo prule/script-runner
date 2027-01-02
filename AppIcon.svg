@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4250" />
+      <stop offset="1" stop-color="#14171d" />
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" />
+  <!-- A shell prompt whose chevron is a play button -->
+  <path d="M312 340v344l270-172z" fill="#34d17b" stroke="#34d17b" stroke-width="56" stroke-linejoin="round" />
+  <path d="M604 712h132" stroke="#ffffff" stroke-width="56" stroke-linecap="round" />
+</svg>

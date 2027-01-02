@@ -25,9 +25,10 @@ swift build -c "$config"
 
 app=build/ScriptRunner.app
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build -c "$config" --show-bin-path)/ScriptRunner" "$app/Contents/MacOS/"
 cp Info.plist "$app/Contents/"
+cp AppIcon.icns "$app/Contents/Resources/"
 # The commit is the build number, which the About panel shows in brackets after the version.
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(git describe --always --dirty 2>/dev/null || echo unknown)" "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
